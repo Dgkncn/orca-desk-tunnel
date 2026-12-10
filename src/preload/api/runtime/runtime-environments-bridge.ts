@@ -29,6 +29,7 @@ import {
 } from '../../runtime/runtime-environment-subscriptions'
 import type { PreloadApi } from '../../api-types'
 import { managedOrcadApi } from './managed-orcad-api'
+import { runtimeDeviceTunnelApi } from './runtime-device-tunnel-api'
 import { runtimePortForwardsApi } from './runtime-port-forwards-api'
 import { getWslHostsApi } from '../wsl/wsl-hosts-api'
 
@@ -170,5 +171,6 @@ export const runtimeEnvironmentsApi = {
     subscribeRuntimeEnvironmentFromPreload(ipcRenderer, args, callbacks),
   managedOrcad: managedOrcadApi,
   portForwards: runtimePortForwardsApi,
-  wslHosts: getWslHostsApi()
+  wslHosts: getWslHostsApi(),
+  deviceTunnel: runtimeDeviceTunnelApi
 } satisfies PreloadApi['runtimeEnvironments']

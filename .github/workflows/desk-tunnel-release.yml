@@ -1,0 +1,114 @@
+name: Build Orca Desk-Tunnel Server & Windows Client
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: GitHub Release tag to publish Linux server tarball and Windows .exe installer into
+        required: false
+        type: string
+        default: desk-tunnel-latest
+  push:
+    tags:
+      - 'v*-tunnel*'
+      - 'desk-tunnel-*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux-server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      TARGET: linux-x64-glibc
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/install-node-dependencies
+      - uses: ./.github/actions/build-mobile-web-bundle
+      - name: Build Linux x64 orcad template
+        env:
+          ORCA_ORCAD_STANDALONE_BUN: '0'
+        run: pnpm build:orcad-template --targets "$TARGET"
+      - name: Pack orca-server-linux-x64.tar.gz
+        run: |
+          pnpm build:packages
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" node config/scripts/orcad-distribution/server-artifact/pack-orcad-server-artifact.mjs \
+            --template out/orcad-template \
+            --target "$TARGET" \
+            --expected-runtime node \
+            --out-dir out/orca-server
+      - uses: actions/upload-artifact@v7
+        with:
+          name: orca-server-linux-x64
+          path: |
+            out/orca-server/orca-server-linux-x64.tar.gz
+            out/orca-server/orca-server-linux-x64.tar.gz.sha256
+          if-no-files-found: error
+
+  build-windows-client:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      NODE_OPTIONS: --max-old-space-size=4096
+      ORCA_WIN_ADHOC: '1'
+      ORCA_ADHOC_BUILD_VERSION: 1.4.214-adhoc.1
+      ORCA_RELEASE_JAVASCRIPT_BUILD_IDENTITY: dev
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup pnpm
+        uses: pnpm/setup@v2
+        with:
+          install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+      - name: Install root dependencies
+        run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/install-mobile-dependencies
+      - name: Build Orca Desktop + Reverse Device Tunnel
+        run: pnpm build:release
+      - name: Package Windows Setup .exe
+        shell: pwsh
+        env:
+          ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
+        run: |
+          node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm exec electron-builder --config config/electron-builder.config.cjs --win --publish never
+      - uses: actions/upload-artifact@v7
+        with:
+          name: orca-windows-setup
+          path: |
+            dist/orca-windows-setup.exe
+            dist/latest.yml
+          if-no-files-found: error
+
+  publish-release:
+    needs: [build-linux-server, build-windows-client]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REL_TAG: ${{ inputs.release_tag || github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view "$REL_TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$REL_TAG" release-assets/* --clobber --repo "$REPO"
+          else
+            gh release create "$REL_TAG" release-assets/* \
+              --repo "$REPO" \
+              --title "Orca Cloud + Reverse Device Tunnel ($REL_TAG)" \
+              --notes "Prebuilt Linux cloud server tarball (orca-server-linux-x64.tar.gz) and Windows reverse-tunnel desktop client installer (orca-windows-setup.exe)."
+          fi

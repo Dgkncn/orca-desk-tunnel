@@ -12,6 +12,7 @@ import {
   type RuntimeHostDetails
 } from '../catalog/runtime-environment-host-details'
 import { getRemoteServerManualUpdateHelp } from '../updates/RemoteServerUpdateStatus'
+import { ReverseDeviceTunnelControl } from './ReverseDeviceTunnelControl'
 
 type RuntimeServerRowDetailsProps = {
   endpoint: string | null
@@ -21,6 +22,7 @@ type RuntimeServerRowDetailsProps = {
   problem: string | null
   sshRoute: string | null
   unreachable: boolean
+  reverseTunnelEnvironmentId?: string
   children?: React.ReactNode
 }
 
@@ -44,6 +46,7 @@ export function RuntimeServerRowDetails({
   problem,
   sshRoute,
   unreachable,
+  reverseTunnelEnvironmentId,
   children
 }: RuntimeServerRowDetailsProps): React.JSX.Element {
   const t = useTranslate()
@@ -114,6 +117,9 @@ export function RuntimeServerRowDetails({
       </dl>
       {hostModelSummary ? <p className="text-muted-foreground">{hostModelSummary}</p> : null}
       {children}
+      {reverseTunnelEnvironmentId ? (
+        <ReverseDeviceTunnelControl environmentId={reverseTunnelEnvironmentId} endpoint={endpoint} />
+      ) : null}
       {rawError ? (
         <div className="space-y-1.5">
           {errorOpen ? (

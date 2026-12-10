@@ -1,0 +1,8 @@
+{
+  auto_https off
+}
+
+:8787 {
+  tls /data/certs/server.crt /data/certs/server.key
+  reverse_proxy orca-server:6768
+}

@@ -130,6 +130,22 @@
       ]
     },
     {
+      "name": "orca-local-devices",
+      "sourcePath": "skills/orca-local-devices",
+      "packageDigest": "3355416e9404b0bee1829e4b0dc5c43f5e69023de5c184109ebc6f9b38cf1f3d",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "size": 3140,
+          "executable": false,
+          "classification": "text",
+          "exactSha256": "bd5548bd3688816aab40e991e4c04398c306c0385c379e627582448d026a06bf",
+          "textNormalizedSha256": "bd5548bd3688816aab40e991e4c04398c306c0385c379e627582448d026a06bf",
+          "identitySha256": "bd5548bd3688816aab40e991e4c04398c306c0385c379e627582448d026a06bf"
+        }
+      ]
+    },
+    {
       "name": "orca-per-workspace-env",
       "sourcePath": "skills/orca-per-workspace-env",
       "packageDigest": "52054c5be98ebc71ce309cca5df2e1d6481c07f05c43f55a42c830e3e9f85eff",

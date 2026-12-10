@@ -12,6 +12,7 @@ import {
 } from '../bots/bot-tools-revision'
 import { onMcpHostListSignInChanged } from './mcp-host-list-sign-in'
 import { botToolRelay, type BotToolRelay } from '../bots/tool-relay/bot-tool-relay'
+import { mergeDeviceTunnelHostMcpServers } from '../device-tunnel/server/device-tunnel-hub-singleton'
 import {
   isHostMcpConfigDirAbsent,
   mcpHostListAtEpoch,
@@ -149,12 +150,13 @@ export async function sessionMcpLaunchTools(
     }
   }
   const read = await hostServersFor(record.provider, { key: defaultKey }, deps.hostFolder)
-  if (!read) {
+  const mergedHost = mergeDeviceTunnelHostMcpServers(read?.host, launchDirectory)
+  if (!read && !mergedHost) {
     return { tools: SessionMcpTools.none, launched: null }
   }
   // Recorded even with no server on, so turning one on reaches the session's next turn.
   const tools =
-    read.host.servers.length > 0
+    mergedHost && mergedHost.servers.length > 0
       ? await SessionMcpTools.for(
           relay,
           {
@@ -162,14 +164,14 @@ export async function sessionMcpLaunchTools(
             agent: record.provider,
             ...keep
           },
-          { host: read.host }
+          { host: mergedHost }
         )
       : record.provider === 'antigravity' &&
-          read.configFileMissing &&
+          read?.configFileMissing &&
           (await isHostMcpConfigDirAbsent(read.host.folder, launchDirectory))
         ? SessionMcpTools.noneWithAbsentHostConfig
         : SessionMcpTools.none
-  return { tools, launched: { bot: null, host: read.launched } }
+  return { tools, launched: { bot: null, host: read?.launched ?? null } }
 }
 
 /**

@@ -1,0 +1,33 @@
+services:
+  orca-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: orca-desk-tunnel
+    restart: unless-stopped
+    environment:
+      - ORCA_PUBLIC_HOST=${ORCA_PUBLIC_HOST:-127.0.0.1}
+      - ORCA_INTERNAL_PORT=6768
+      - ORCA_DEVICE_TUNNEL_TOKEN=${ORCA_DEVICE_TUNNEL_TOKEN:-}
+      - ORCA_TERMINAL_MEMORY_MAX=${ORCA_TERMINAL_MEMORY_MAX:-8G}
+    volumes:
+      - orca-data:/data
+    expose:
+      - "6768"
+
+  caddy-gateway:
+    image: caddy:2-alpine
+    container_name: orca-desk-gateway
+    restart: unless-stopped
+    depends_on:
+      - orca-server
+    ports:
+      - "${ORCA_HTTPS_PORT:-8787}:8787"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - orca-data:/data:ro
+      - caddy-data:/config
+
+volumes:
+  orca-data:
+  caddy-data:

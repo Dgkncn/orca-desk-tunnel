@@ -17,6 +17,11 @@ export async function main(
     await runMcpStdioBridge(argv.slice(2), cwd)
     return
   }
+  if (argv[0] === 'tunnel') {
+    const { runTunnelCli } = await import('./tunnel/tunnel-cli.js')
+    await runTunnelCli(argv.slice(1))
+    return
+  }
   const { runCliMain } = await import('./cli-main.js')
   await runCliMain(argv, cwd, configureExecutable)
 }
@@ -24,7 +29,7 @@ export async function main(
 if (require.main === module) {
   const argv = process.argv.slice(2)
   const cwd = resolveInvocationCwd()
-  if (argv[0] === 'mcp' && argv[1] === 'stdio-bridge') {
+  if ((argv[0] === 'mcp' && argv[1] === 'stdio-bridge') || argv[0] === 'tunnel') {
     void main(argv, cwd)
   } else {
     void import('./cli-main.js').then(({ runCliExecutable }) => runCliExecutable(argv, cwd))

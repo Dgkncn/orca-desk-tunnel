@@ -4,6 +4,7 @@ import type {
   RendererStatusAck
 } from '../../../shared/agent-status/renderer-status-publication'
 import type { ManagedOrcadPreloadApi } from './managed-orcad-api'
+import type { RuntimeDeviceTunnelPreloadApi } from './runtime-device-tunnel-api'
 import type { RuntimePortForwardsPreloadApi } from './runtime-port-forwards-api'
 import type { WslHostsPreloadApi } from '../wsl/wsl-hosts-api'
 import type { RuntimeHostStatusSnapshot } from '../../../shared/remote-runtime/host-status/runtime-host-status'
@@ -207,6 +208,8 @@ export type RuntimeApi = {
     portForwards?: RuntimePortForwardsPreloadApi
     // Only Windows desktops (or e2e fakes) host WSL distros.
     wslHosts?: WslHostsPreloadApi
+    // Only desktop clients dial reverse SSH/MCP tunnels allowing cloud Agents to control this PC.
+    deviceTunnel?: RuntimeDeviceTunnelPreloadApi
   }
   wsl: {
     isAvailable: () => Promise<boolean>

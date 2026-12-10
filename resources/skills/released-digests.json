@@ -149,6 +149,9 @@
       "bd158d47ba6f7090d73e8d86b9c4cd02610c14a96bf6a03402fe1f725ca84c3f",
       "bff571bc0e4fae51782f2077bbda182bbead11e67d1bc684267e59a7ff791d13"
     ],
+    "orca-local-devices": [
+      "bd5548bd3688816aab40e991e4c04398c306c0385c379e627582448d026a06bf"
+    ],
     "orca-per-workspace-env": [
       "0a34578a5aa1b0fea43fedb33a110e28545edff7641cf667f115554894cf1a56",
       "39c457ada06e320108516f97ea81a331e6bfa484bd7dccf4d025a7ca6bde99a4",

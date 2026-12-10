@@ -26,6 +26,7 @@ import {
   STRUCTURED_CHILD_ENV_TO_DELETE
 } from '../environment/structured-session-child-env'
 import { type LinkedSkills, NO_LINKED_SKILLS } from '../../../native-chat/native-chat-skill-roots'
+import { appendDeviceTunnelInstructions } from '../../../device-tunnel/server/device-tunnel-hub-singleton'
 
 /** Where a launch's shared inputs come from. */
 export type StructuredAgentLaunchSources = {
@@ -200,15 +201,17 @@ async function composedPart<L>(
     instructions: (() => {
       let read: Promise<string | null> | null = null
       return (linkedSkills: string | null = null) =>
-        (read ??= (async () =>
-          sources.resolveInstructions
-            ? sources.resolveInstructions(
+        (read ??= (async () => {
+          const baseText = sources.resolveInstructions
+            ? await sources.resolveInstructions(
                 record,
                 await launchDirectory(),
                 linkedSkills,
                 definition.instructionsEachStart
               )
-            : linkedSkills)())
+            : linkedSkills
+          return appendDeviceTunnelInstructions(baseText)
+        })())
     })(),
     // A read-only session gets none: Look around keeps every tool off.
     toolServers: once(async (relays: boolean = false) => {

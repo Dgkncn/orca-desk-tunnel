@@ -23,6 +23,7 @@ import {
 import { UnauthenticatedSourceCap } from './source-admission/ws-unauthenticated-source-cap'
 import type { WebSocketSourceGuard } from './source-admission/ws-network-source-guard'
 import { reserveBrowserTunnelOrcaListenerPort } from '../../../../browser/network/tunnels/browser-network-tunnel-destination-policy'
+import { attachMultiplexedWebSocketServer } from './ws-tunnel-upgrade-router'
 
 export const WEBSOCKET_TRANSPORT_MAX_MESSAGE_BYTES = REMOTE_RUNTIME_MAX_INBOUND_FRAME_BYTES
 export type DirectSocketSource = {
@@ -62,6 +63,8 @@ export type WebSocketTransportOptions = {
   requirePinnedPort?: boolean
   // Deterministic rungs precede port 0 to keep fallbacks stable across reboots.
   fallbackLadder?: readonly number[]
+  // Multiplexes reverse device-tunnel connections (`/_device-tunnel`) on the same port.
+  onDeviceTunnelUpgrade?: (ws: WebSocket) => void
 }
 
 export class WebSocketTransport implements RpcTransport {
@@ -75,6 +78,7 @@ export class WebSocketTransport implements RpcTransport {
   private readonly preferPinnedPort: boolean
   private readonly requirePinnedPort: boolean
   private readonly fallbackLadder: readonly number[]
+  private readonly onDeviceTunnelUpgrade: ((ws: WebSocket) => void) | undefined
   private persistedFallbackBindFailed = false
   private httpServer: HttpServer | null = null
   private wss: WebSocketServer | null = null
@@ -100,7 +104,8 @@ export class WebSocketTransport implements RpcTransport {
     fallbackPort,
     preferPinnedPort,
     requirePinnedPort,
-    fallbackLadder
+    fallbackLadder,
+    onDeviceTunnelUpgrade
   }: WebSocketTransportOptions) {
     this.host = host
     this.port = port
@@ -116,6 +121,7 @@ export class WebSocketTransport implements RpcTransport {
     this.preferPinnedPort = preferPinnedPort === true
     this.requirePinnedPort = requirePinnedPort === true
     this.fallbackLadder = fallbackLadder ?? []
+    this.onDeviceTunnelUpgrade = onDeviceTunnelUpgrade
   }
 
   // True when the persisted fallback was tried and refused, so the caller can drop it.
@@ -159,10 +165,7 @@ export class WebSocketTransport implements RpcTransport {
   // Port 0 chooses a port at bind; advertise the actual port in metadata/QR.
   get resolvedPort(): number {
     const addr = this.httpServer?.address()
-    if (addr && typeof addr === 'object') {
-      return addr.port
-    }
-    return this.port
+    return addr && typeof addr === 'object' ? addr.port : this.port
   }
 
   // Expose actual bound interface to verify loopback versus all-interface scope (STA-2370).
@@ -252,10 +255,11 @@ export class WebSocketTransport implements RpcTransport {
       socket.setNoDelay(true)
     })
 
-    const wss = new WebSocketServer({
-      server: httpServer,
-      maxPayload: WEBSOCKET_TRANSPORT_MAX_MESSAGE_BYTES
-    })
+    const wss = attachMultiplexedWebSocketServer(
+      httpServer,
+      WEBSOCKET_TRANSPORT_MAX_MESSAGE_BYTES,
+      this.onDeviceTunnelUpgrade
+    )
 
     wss.on('connection', (ws, request) => {
       const { localAddress, remoteAddress } = request.socket

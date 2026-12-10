@@ -309,6 +309,7 @@ export function RuntimeServerRow({
             problem={row.problem ?? problemLine?.text ?? null}
             sshRoute={sshRoute}
             unreachable={row.probeFailed}
+            reverseTunnelEnvironmentId={!deployment ? environment.id : undefined}
           >
             {managed ? <ManagedServerDetailLines lifecycle={managed} /> : null}
           </RuntimeServerRowDetails>

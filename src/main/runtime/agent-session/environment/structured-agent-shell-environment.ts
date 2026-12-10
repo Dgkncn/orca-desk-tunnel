@@ -20,6 +20,7 @@ import {
   nativeChatShellEnvironmentPolicy,
   type NativeChatShellEnvironmentPolicy
 } from '../../../../shared/native-chat/settings/native-chat-shell-environment'
+import { getInstalledDeviceTunnelHub } from '../../../device-tunnel/server/device-tunnel-hub-singleton'
 
 // Even with shell inheritance off, preserve CLI lookup, locale and agent socket.
 const BASELINE_SHELL_VARIABLES = ['PATH', 'LANG', 'LC_ALL', 'LC_CTYPE', 'SSH_AUTH_SOCK']
@@ -71,7 +72,8 @@ export function structuredAgentBaseEnvironment(input: {
       )
   // The user's per-agent overlay, applied later, owns any deliberate session values.
   stripInheritedAgentSessionEnv(base, { platform })
-  return base
+  const hub = getInstalledDeviceTunnelHub()
+  return hub ? hub.prependBinToEnvironment(base) : base
 }
 
 // Share one capture across launch bursts while discovering newly installed CLIs without restart.

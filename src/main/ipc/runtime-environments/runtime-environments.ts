@@ -53,6 +53,10 @@ import { watchRuntimeEnvironmentPreference } from './catalog/runtime-environment
 import { publishRuntimeEnvironmentCatalogChanged } from './catalog/runtime-environment-catalog-broadcast'
 import { isGatedOffWslHost } from '../../wsl/host-lifecycle/wsl-host-gate'
 import { resetDesktopBrowserBridgeEnvironment } from '../browser/desktop-browser-bridge-reconcile'
+import {
+  reconcileDesktopDeviceTunnels,
+  registerDeviceTunnelIpcHandlers
+} from './device-tunnel-ipc'
 
 const remoteRuntimeSubscriptions = new Map<string, RetainedRemoteRuntimeSubscription>()
 const getUserDataPath = getRuntimeEnvironmentRegistryRoot
@@ -200,6 +204,7 @@ export async function registerRuntimeEnvironmentHandlers(
     reconciler.request()
     // CLI and recipe removals skip the Settings path; drop their session partitions here too.
     await retireStateOfRemovedEnvironments(store)
+    reconcileDesktopDeviceTunnels()
     publishRuntimeEnvironmentCatalogChanged()
   })
   for (const pending of pendingSubscriptions.values()) {
@@ -218,6 +223,7 @@ export async function registerRuntimeEnvironmentHandlers(
     invalidateTransport: invalidateRuntimeEnvironmentTransport
   })
   registerRuntimeEnvironmentPortForwardHandlers({ getUserDataPath, store })
+  registerDeviceTunnelIpcHandlers(getUserDataPath)
   registerRuntimeEnvironmentPassiveHandlers(
     getUserDataPath,
     readDesktopConnectorAccount,

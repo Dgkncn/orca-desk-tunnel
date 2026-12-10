@@ -1,5 +1,10 @@
+[![Twitter Contact](https://img.shields.io/badge/Twitter_%2F_X-@zixunclub-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/zixunclub)
+
+> 🐦 **有任何问题联系推特：[https://x.com/zixunclub](https://x.com/zixunclub)（`@zixunclub`）**  
+> ✦ **作者 / 归属**：`nnnnbbbplus`（[@Dgkncn](https://github.com/Dgkncn)）
+
 <h1 align="center">
-  <a href="https://orca.dev"><img src="resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
+  <a href="https://orca.dev"><img src="resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca (Cloud + Reverse Local-PC Tunnel Edition)
 </h1>
 
 <p align="center">
@@ -335,6 +340,31 @@ Want to contribute or run locally? See our [CONTRIBUTING.md](.github/CONTRIBUTIN
 
 Windows code signing sponsored/provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
+## Cloud-Hosted Full-Chain Agents + Reverse Local-PC Tunnel
+
+This edition integrates **CCDT-style zero-inbound reverse SSH + HTTP/2 CONNECT + local MCP bridging** directly into Orca:
+
+- **100% Cloud-Hosted Agents & Anti-Ban**: Deploy all 30+ AI Agents (Claude Code, Codex, Gemini CLI, Antigravity `agy`, OpenCode, Grok, Kimi, Qwen, etc.) and credentials on a fixed-IP Linux server (`orca-ide serve`).
+- **Control Your Local PC When Powered On**: Windows (zero-window `sshd.exe` + JobObject), macOS, and Linux computers dial out over `ws://` or pinned `wss://` (`/_device-tunnel`), exposing `ssh device-<name>-pwsh`, `scp`/`sftp`, loopback port forwards, and local MCP servers to every cloud Agent.
+- **24/7 Independent Cloud Operation When Powered Off**: Shutting down your local PC never stalls `orcad` (no `SSHFS` mounts); cloud workspaces, scheduled automations, Bots, and Orca Mobile keep running uninterrupted.
+- **Deployment Guide**: See [`config/docker/cloud-desk-tunnel/README.md`](config/docker/cloud-desk-tunnel/README.md).
+
 ## License
 
 Orca is free and open source under the [MIT License](LICENSE).
+
+---
+
+## 📬 联系方式与问题反馈 (Contact & Links)
+
+- 🐦 **有问题联系推特 / X**：[https://x.com/zixunclub](https://x.com/zixunclub)（`@zixunclub`）
+- 🤝 **友情链接**：[LinuxDo 开源社区 (https://linux.do/)](https://linux.do/)
+- ⭐ 如果本项目对你有帮助，欢迎点个 **Star** 支持！
+
+<div align="center">
+
+### 📢 **有任何问题联系推特：[https://x.com/zixunclub](https://x.com/zixunclub)**
+
+[![Twitter Follow](https://img.shields.io/badge/X%20(Twitter)-%40zixunclub-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/zixunclub)
+
+</div>

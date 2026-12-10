@@ -8,6 +8,7 @@ import {
   ORCAD_IDLE_STOP_CLOSE_CODE,
   ORCAD_IDLE_STOP_CLOSE_REASON
 } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
+import { stopRpcDeviceTunnelHub } from '../../../device-tunnel/server/rpc-device-tunnel-wiring'
 
 export type RuntimeRpcClientActivity = {
   openConnections: number
@@ -114,6 +115,7 @@ export class OrcaRuntimeRpcServer extends RuntimeRpcMobilePairing {
     const stopResults = await Promise.allSettled(
       transports.map(async (transport) => transport.stop())
     )
+    await stopRpcDeviceTunnelHub()
     // Relay input is fenced before quit; direct auth may still update lastSeen while transports close.
     this.deviceRegistry?.flushPendingLastSeen()
     // Direct sockets have closed; relay sockets may still close later, so close() also records who is attached.
